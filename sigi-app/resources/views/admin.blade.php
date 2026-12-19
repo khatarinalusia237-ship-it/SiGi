@@ -1,0 +1,3 @@
+@extends('layout')
+@section('title','Admin — SiGi')
+@section('content')<main class="page"><h1>Dashboard Admin SiGi</h1><div class="cards"><article class="card mint"><h3>Pengguna</h3><strong>1</strong></article><article class="card peach"><h3>Scan hari ini</h3><strong>0</strong></article><article class="card sage"><h3>Pesanan</h3><strong>0</strong></article></div><h2>Menu Utama</h2><div class="quick-grid"><a class="quick" href="#">Pengguna & Peran</a><a class="quick" href="#">Perangkat IoT</a><a class="quick" href="#">Monitoring Scan</a><a class="quick" href="#">Edukasi CMS</a><a class="quick" href="#">Kuisioner</a><a class="quick" href="#">Pengingat Email</a><a class="quick" href="#">Analitik</a><a class="quick" href="#">Audit & Bantuan</a></div></main>@endsection

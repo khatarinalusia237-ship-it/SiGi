@@ -1,0 +1,3 @@
+@extends('layout')
+@section('title','Kuisioner — SiGi')
+@section('content')<main class="page"><h1>Kuisioner awal</h1><form class="card" style="max-width:720px"><label>Berapa kali menyikat gigi?</label><select style="width:100%;padding:12px;margin:8px 0 18px"><option>2 kali sehari</option><option>1 kali sehari</option><option>Jarang</option></select><label>Kebutuhan aksesibilitas</label><select style="width:100%;padding:12px;margin:8px 0 18px"><option>Standar</option><option>Visual sederhana</option><option>Audio / voice-over</option><option>Pendamping penuh</option></select><a class="btn primary" href="/scanner">Simpan & Mulai Scan</a></form></main>@endsection

@@ -1,0 +1,3 @@
+@extends('layout')
+@section('title','Toko SiGi')
+@section('content')<main class="page"><div class="page-head"><div><span class="eyebrow">E-Commerce</span><h1>Toko Alat SiGi</h1></div><input placeholder="Cari produk..." style="padding:11px;border-radius:10px;border:1px solid #ccd5ce"></div><div class="cards"><article class="card mint"><h3>Scanner SiGi</h3><p>Alat intraoral LED.</p><strong>Rp 499.000</strong><br><br><button class="btn primary">Tambah ke Keranjang</button></article><article class="card peach"><h3>Head Kamera Cadangan</h3><p>Kompatibilitas SiGi.</p><strong>Rp 129.000</strong></article><article class="card sage"><h3>Paket Edukasi</h3><p>Panduan dan materi aksesibilitas.</p><strong>Rp 79.000</strong></article></div></main>@endsection

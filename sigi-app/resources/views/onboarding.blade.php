@@ -1,0 +1,3 @@
+@extends('layout')
+@section('title','Pengenalan — SiGi')
+@section('content')<main class="page"><span class="eyebrow">Pengenalan 1 dari 3</span><h1>Kenali cara penggunaan</h1><div class="cards"><article class="card mint"><h3>Pegang kamera</h3><p>Pastikan pegangan stabil dan pencahayaan LED cukup.</p></article><article class="card peach"><h3>Kode warna</h3><p>Merah Plak · Hijau Debris · Biru Gingiva.</p></article><article class="card sage"><h3>Keamanan foto</h3><p>Foto digunakan sesuai izin privasi Anda.</p></article></div><a class="btn primary" href="/questionnaire" style="margin-top:20px">Lanjut Kuisioner</a></main>@endsection
