@@ -6,7 +6,7 @@
     <title>@yield('title', 'SiGi')</title>
     <link rel="stylesheet" href="/css/sigi.css">
 </head>
-<body class="{{ request()->is('scanner','mapping','education') ? 'phone-app' : '' }} {{ request()->is('home/user','progress','shop','orders','orders/*','checkout','payment','notifications','profile','support') ? 'portal-page' : '' }}">
+<body class="{{ request()->is('scanner','mapping','education') ? 'phone-app' : '' }} {{ request()->is('education') ? 'education-app' : '' }} {{ request()->is('home/user','progress','shop','orders','orders/*','checkout','payment','notifications','profile','support') ? 'portal-page' : '' }} {{ request()->is('admin','admin/*') ? 'admin-route' : '' }}">
     <header class="topbar">
         <a class="brand" href="/"><span class="brand-mark">S</span><span>SiGi</span></a>
         <nav class="desktop-nav">

@@ -1,6 +1,20 @@
 @extends('layout')
 @section('title','Scanner Plak — SiGi')
 @section('content')
+<div class="feature-portal-shell">
+<aside class="feature-sidebar">
+    <a class="portal-brand" href="/"><span>S</span><div><b>SiGi</b><small>Portal Pengguna</small></div></a>
+    <nav>
+        <a href="/home/user">⌂ <span>Beranda</span></a>
+        <a class="active" href="/scanner">▦ <span>Scanner & Mapping</span></a>
+        <a href="/education">◉ <span>Edukasi Personal</span></a>
+        <a href="/progress">⌁ <span>Progress Report H+3</span></a>
+        <a href="/shop">♙ <span>Toko Alat SiGi</span></a>
+        <a href="/orders">▱ <span>Pesanan & Lacak</span></a>
+        <a href="/profile">♙ <span>Profil</span></a>
+        <a href="/support">? <span>Bantuan</span></a>
+    </nav>
+</aside>
 <main class="phone-page">
     <header class="phone-header">
         <a class="phone-brand" href="/"><span>S</span><b>PlaqueScan</b></a>
@@ -33,6 +47,7 @@
         <label class="upload-action">Ambil / Unggah Foto <input type="file" accept="image/*" capture="environment" hidden></label>
     </section>
 </main>
+</div>
 @endsection
 @section('bottomnav')
 <nav class="phone-bottom">

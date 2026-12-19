@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\ScanRecord;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
@@ -9,6 +10,16 @@ $sigiUser = function (Request $request) {
     return $request->session()->get('sigi_user_id')
         ? User::find($request->session()->get('sigi_user_id'))
         : null;
+};
+
+$adminGuard = function (Request $request) use ($sigiUser) {
+    $user = $sigiUser($request);
+    return $user && $user->role === 'Admin' ? null : redirect('/auth');
+};
+
+$caregiverGuard = function (Request $request) use ($sigiUser) {
+    $user = $sigiUser($request);
+    return $user && in_array($user->role, ['Pendamping Disabilitas', 'Admin'], true) ? null : redirect('/auth');
 };
 
 Route::view('/', 'landing')->name('landing');
@@ -84,26 +95,105 @@ Route::get('/home/doctor', function (Request $request) use ($sigiUser) {
     return view('home-doctor', compact('user'));
 })->name('home.doctor');
 
-Route::middleware([])->group(function () {
+Route::middleware([])->group(function () use ($adminGuard) {
     Route::view('/onboarding', 'onboarding');
     Route::view('/questionnaire', 'questionnaire');
     Route::view('/scanner', 'scanner');
     Route::view('/mapping', 'mapping');
     Route::view('/education', 'education');
     Route::view('/progress', 'progress');
-    Route::view('/medical-record', 'medical-record');
-    Route::view('/medical-record/profiles', 'medical-profiles');
     Route::view('/shop', 'shop');
     Route::view('/notifications', 'notifications');
     Route::view('/profile', 'profile');
     Route::view('/support', 'support');
-    Route::view('/admin', 'admin');
+    Route::get('/admin', function (Request $request) use ($adminGuard) {
+        if ($guard = $adminGuard($request)) return $guard;
+        return view('admin');
+    });
 });
+
+foreach ([
+    '/medical-record' => 'medical-record',
+    '/medical-record/profiles' => 'medical-profiles',
+    '/medical-record/scans' => 'medical-scans',
+    '/medical-record/habits' => 'medical-habits',
+    '/medical-record/education' => 'medical-education',
+    '/medical-record/reports' => 'medical-reports',
+    '/medical-record/privacy' => 'medical-privacy',
+] as $path => $view) {
+    Route::get($path, function (Request $request) use ($caregiverGuard, $view) {
+        if ($guard = $caregiverGuard($request)) return $guard;
+        return view($view);
+    });
+}
 
 Route::view('/checkout', 'checkout');
 Route::view('/payment', 'payment');
 Route::view('/orders', 'orders');
 Route::view('/orders/{id}/track', 'order-track');
+
+Route::get('/admin/scans/create', function (Request $request) use ($adminGuard) {
+    if ($guard = $adminGuard($request)) return $guard;
+    return view('admin-scan-form', ['scan' => null]);
+});
+Route::get('/admin/scans', function (Request $request) use ($adminGuard) {
+    if ($guard = $adminGuard($request)) return $guard;
+    $scans = ScanRecord::latest()->get();
+    $title = 'Monitoring Hasil Scan & Validasi AI';
+    $slug = 'scans';
+    $sections = $GLOBALS['adminSections'] ?? [];
+    return view('admin-scans', compact('scans', 'title', 'slug', 'sections'));
+});
+Route::get('/admin/scans/{scan}', function (Request $request, ScanRecord $scan) use ($adminGuard) {
+    if ($guard = $adminGuard($request)) return $guard;
+    return view('admin-scan-show', compact('scan'));
+});
+Route::get('/admin/scans/{scan}/edit', function (Request $request, ScanRecord $scan) use ($adminGuard) {
+    if ($guard = $adminGuard($request)) return $guard;
+    return view('admin-scan-form', compact('scan'));
+});
+Route::post('/admin/scans', function (Request $request) {
+    $user = session('sigi_user_id') ? User::find(session('sigi_user_id')) : null;
+    if (! $user || $user->role !== 'Admin') return redirect('/auth');
+    $data = $request->validate([
+        'anonymous_id' => 'required|string|max:30|unique:scan_records,anonymous_id',
+        'profile_code' => 'nullable|string|max:30',
+        'profile_label' => 'nullable|string|max:100',
+        'process_seconds' => 'required|numeric|min:0|max:999',
+        'plaque' => 'required|integer|min:0|max:100',
+        'debris' => 'required|integer|min:0|max:100',
+        'gingiva' => 'required|integer|min:0|max:100',
+        'quality' => 'required|string|max:50',
+        'status' => 'required|string|max:50',
+        'note' => 'nullable|string|max:1000',
+    ]);
+    ScanRecord::create($data);
+    return redirect('/admin/scans')->with('success', 'Monitoring scan berhasil ditambahkan.');
+});
+Route::put('/admin/scans/{scan}', function (Request $request, ScanRecord $scan) {
+    $user = session('sigi_user_id') ? User::find(session('sigi_user_id')) : null;
+    if (! $user || $user->role !== 'Admin') return redirect('/auth');
+    $data = $request->validate([
+        'anonymous_id' => 'required|string|max:30|unique:scan_records,anonymous_id,' . $scan->id,
+        'profile_code' => 'nullable|string|max:30',
+        'profile_label' => 'nullable|string|max:100',
+        'process_seconds' => 'required|numeric|min:0|max:999',
+        'plaque' => 'required|integer|min:0|max:100',
+        'debris' => 'required|integer|min:0|max:100',
+        'gingiva' => 'required|integer|min:0|max:100',
+        'quality' => 'required|string|max:50',
+        'status' => 'required|string|max:50',
+        'note' => 'nullable|string|max:1000',
+    ]);
+    $scan->update($data);
+    return redirect('/admin/scans')->with('success', 'Monitoring scan berhasil diperbarui.');
+});
+Route::delete('/admin/scans/{scan}', function (ScanRecord $scan) {
+    $user = session('sigi_user_id') ? User::find(session('sigi_user_id')) : null;
+    if (! $user || $user->role !== 'Admin') return redirect('/auth');
+    $scan->delete();
+    return redirect('/admin/scans')->with('success', 'Monitoring scan berhasil dihapus.');
+});
 
 $adminSections = [
     'users' => 'Manajemen Pengguna & Peran',
@@ -123,9 +213,28 @@ $adminSections = [
 ];
 
 foreach ($adminSections as $slug => $title) {
-    Route::get("/admin/$slug", fn () => view('admin-section', [
-        'title' => $title,
-        'slug' => $slug,
-        'sections' => $adminSections,
-    ]));
+    if ($slug === 'scans') {
+        continue;
+    }
+    Route::get("/admin/$slug", function (Request $request) use ($slug, $title, $adminSections, $adminGuard) {
+        if ($guard = $adminGuard($request)) return $guard;
+        return view('admin-section', ['title' => $title, 'slug' => $slug, 'sections' => $adminSections]);
+    });
 }
+
+Route::get('/admin/orders', function (Request $request) use ($adminGuard) {
+    if ($guard = $adminGuard($request)) return $guard;
+    return view('admin-commerce', ['slug' => 'orders', 'title' => 'Pemesanan & Pengiriman Alat SiGi']);
+});
+Route::get('/admin/products', function (Request $request) use ($adminGuard) {
+    if ($guard = $adminGuard($request)) return $guard;
+    return view('admin-commerce', ['slug' => 'products', 'title' => 'Produk, Kategori & Persediaan Stok']);
+});
+Route::get('/admin/refunds', function (Request $request) use ($adminGuard) {
+    if ($guard = $adminGuard($request)) return $guard;
+    return view('admin-commerce', ['slug' => 'refunds', 'title' => 'Pengembalian Dana & Ulasan Produk']);
+});
+Route::get('/admin/promotions', function (Request $request) use ($adminGuard) {
+    if ($guard = $adminGuard($request)) return $guard;
+    return view('admin-commerce', ['slug' => 'promotions', 'title' => 'Banner Promosi & Laporan Penjualan']);
+});
