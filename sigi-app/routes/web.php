@@ -55,8 +55,34 @@ Route::post('/logout', function (Request $request) {
 Route::get('/home', function (Request $request) use ($sigiUser) {
     $user = $sigiUser($request);
     if (! $user) return redirect('/auth');
-    return view('home', compact('user'));
+
+    return match ($user->role) {
+        'Pendamping Disabilitas' => redirect('/home/caregiver'),
+        'Dokter Perintis' => redirect('/home/doctor'),
+        default => redirect('/home/user'),
+    };
 })->name('home');
+
+Route::get('/home/user', function (Request $request) use ($sigiUser) {
+    $user = $sigiUser($request);
+    if (! $user) return redirect('/auth');
+    if ($user->role !== 'Pengguna Umum') return redirect('/home');
+    return view('home-user', compact('user'));
+})->name('home.user');
+
+Route::get('/home/caregiver', function (Request $request) use ($sigiUser) {
+    $user = $sigiUser($request);
+    if (! $user) return redirect('/auth');
+    if ($user->role !== 'Pendamping Disabilitas') return redirect('/home');
+    return view('home-caregiver', compact('user'));
+})->name('home.caregiver');
+
+Route::get('/home/doctor', function (Request $request) use ($sigiUser) {
+    $user = $sigiUser($request);
+    if (! $user) return redirect('/auth');
+    if ($user->role !== 'Dokter Perintis') return redirect('/home');
+    return view('home-doctor', compact('user'));
+})->name('home.doctor');
 
 Route::middleware([])->group(function () {
     Route::view('/onboarding', 'onboarding');
