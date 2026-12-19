@@ -6,20 +6,14 @@ SiGi adalah MVP website Laravel untuk edukasi kesehatan rongga mulut dan pemanta
 
 1. Aktifkan Apache dan MySQL di XAMPP.
 2. Pastikan database `sigi` tersedia (phpMyAdmin atau `CREATE DATABASE sigi;`).
-3. Masuk ke folder aplikasi:
-
-   ```powershell
-   cd C:\Users\ASUS\SiGi\sigi-app
-   ```
-
-4. Pastikan [`.env`](sigi-app/.env) memakai database MySQL `sigi`, lalu jalankan:
+3. Pastikan `.env` memakai database MySQL `sigi`, lalu jalankan:
 
    ```powershell
    php artisan migrate --force
    php artisan serve --host=127.0.0.1 --port=8000
    ```
 
-5. Buka `http://127.0.0.1:8000`.
+4. Buka `http://127.0.0.1:8000`.
 
 ## Catatan
 
