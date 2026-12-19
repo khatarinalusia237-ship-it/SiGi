@@ -6,7 +6,7 @@
     <title>@yield('title', 'SiGi')</title>
     <link rel="stylesheet" href="/css/sigi.css">
 </head>
-<body>
+<body class="{{ request()->is('scanner','mapping','education') ? 'phone-app' : '' }} {{ request()->is('home/user','progress','shop','orders','orders/*','checkout','payment','notifications','profile','support') ? 'portal-page' : '' }}">
     <header class="topbar">
         <a class="brand" href="/"><span class="brand-mark">S</span><span>SiGi</span></a>
         <nav class="desktop-nav">
@@ -22,6 +22,7 @@
         <a href="/auth">Masuk / Daftar</a>
     </nav>
     @yield('content')
+    @yield('bottomnav')
     <footer>SiGi · Media penunjang & edukasi — bukan diagnosis klinis.</footer>
 </body>
 </html>

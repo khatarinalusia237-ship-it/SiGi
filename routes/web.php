@@ -99,3 +99,33 @@ Route::middleware([])->group(function () {
     Route::view('/support', 'support');
     Route::view('/admin', 'admin');
 });
+
+Route::view('/checkout', 'checkout');
+Route::view('/payment', 'payment');
+Route::view('/orders', 'orders');
+Route::view('/orders/{id}/track', 'order-track');
+
+$adminSections = [
+    'users' => 'Manajemen Pengguna & Peran',
+    'devices' => 'Monitoring Perangkat IoT',
+    'scans' => 'Monitoring Hasil Scan & Validasi AI',
+    'education' => 'CMS Dental Edukasi',
+    'questionnaire' => 'Manajemen Kuisioner',
+    'reminders' => 'Otomasi & Log Pengingat Email H+3',
+    'analytics' => 'Analitik Dampak Kesehatan',
+    'audit-logs' => 'Log Aktivitas & Keamanan',
+    'support' => 'Pusat Bantuan',
+    'accessibility' => 'Aksesibilitas & Bahasa',
+    'ai-dataset' => 'Dataset & Pelatihan Ulang AI',
+    'pages' => 'CMS Halaman Publik',
+    'notifications' => 'Pengumuman & Notifikasi',
+    'backup' => 'Backup & Ekspor Data',
+];
+
+foreach ($adminSections as $slug => $title) {
+    Route::get("/admin/$slug", fn () => view('admin-section', [
+        'title' => $title,
+        'slug' => $slug,
+        'sections' => $adminSections,
+    ]));
+}
